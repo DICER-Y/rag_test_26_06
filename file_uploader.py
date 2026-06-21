@@ -24,8 +24,8 @@ st.title("知识库更新服务")
 
 # file_uploader
 uploader_file = st.file_uploader(
-    "请上传TXT文件",
-    type=['txt'],
+    "请上传文件（支持TXT、PDF、Word、Excel）",
+    type=['txt', 'pdf', 'docx', 'xlsx', 'xls'],
     accept_multiple_files=False,    # False表示仅接受一个文件的上传
 )
 
@@ -43,13 +43,9 @@ if uploader_file is not None:
     st.subheader(f"文件名：{file_name}")
     st.write(f"格式：{file_type} | 大小：{file_size:.2f} KB")
 
-    # get_value -> bytes -> decode('utf-8')
-    # get_value(获取文件内容(得到的是字节数组)) -> bytes -> decode('utf-8')(编码成字符串)
-    text = uploader_file.getvalue().decode("utf-8")
-
     with st.spinner("载入知识库中。。。"):       # 在spinner内的代码执行过程中，会有一个转圈动画
         time.sleep(1)
-        result = st.session_state["service"].upload_by_str(text, file_name)
+        result = st.session_state["service"].upload_file(uploader_file, file_name)
         st.write(result)
 
 

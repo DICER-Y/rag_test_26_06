@@ -59,6 +59,10 @@ class RagService(object):
         def format_for_retriever(value: dict) -> str:
             return value["input"]
 
+        def hybrid_search_wrapper(query: str):
+            # 调用混合检索器的 search 方法
+            return retriever.search(query, top_k=config.similarity_threshold)
+
         def format_for_prompt_template(value):
             # {input, context, history}
             new_value = {}
@@ -70,7 +74,7 @@ class RagService(object):
         chain = (
             {
                 "input": RunnablePassthrough(),
-                "context": RunnableLambda(format_for_retriever) | retriever | format_document
+                "context": RunnableLambda(format_for_retriever) | hybrid_search_wrapper | format_document
             } | RunnableLambda(format_for_prompt_template) | self.prompt_template | print_prompt | self.chat_model | StrOutputParser()
         )
 
